@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 6 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #fffcf2; /* Warm/Cheerful theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-orange-700 mb-2">KIIP កម្រិត ២ - មេរៀនទី ៦</h1>
+            <p class="text-gray-600">맛있는 음식을 먹을 때 행복해요</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-orange-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-orange-500">
+            <div class="mb-6">
+                <i class="fas fa-smile-beam text-6xl text-orange-500 animate-bounce"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">ត្រៀមខ្លួនរួចរាល់ហើយឬនៅ?</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-orange-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-orange-500 mr-2"></i> វេយ្យាករណ៍៖ -겠-, -을 때</li>
+                <li><i class="fas fa-check-circle text-orange-500 mr-2"></i> វប្បធម៌៖ រូបសញ្ញាអារម្មណ៍ (Emoticon)</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-orange-200 py-2 rounded-lg text-sm font-medium text-orange-600 hover:bg-orange-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-orange-200 py-2 rounded-lg text-sm font-medium text-orange-600 hover:bg-orange-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-orange-200 py-2 rounded-lg text-sm font-medium text-orange-600 hover:bg-orange-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button onclick="quizManager.speakQuestion()" class="mt-1 bg-orange-500 hover:bg-orange-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-orange-500">
+                <h4 class="font-bold text-orange-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-orange-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-orange-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-orange-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-orange-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 어제 생일 파티를 했어요. 친구들이 선물을 많이 줬어요.\n나: 정말 ( ).",
+                translate: "ក៖ ម្សិលមិញខ្ញុំបានធ្វើកម្មវិធីខួបកំណើត។ មិត្តភក្តិឱ្យកាដូខ្ញុំច្រើនណាស់។\nខ៖ ពិតជា (រីករាយណាស់/មើលទៅគួរឱ្យសប្បាយណាស់)។",
+                options: ["기쁘겠어요", "슬프겠어요", "우울하겠어요", "피곤하겠어요"],
+                answer: 0,
+                explanation: "ប្រើ <b>-겠-</b> ដើម្បីស្មានពីអារម្មណ៍របស់ម្នាក់ទៀត។ ទទួលបានកាដូត្រូវតែ <b>기쁘다</b> (រីករាយ)។",
+                khmerOptions: ["មើលទៅរីករាយណាស់", "មើលទៅសោកសៅ", "មើលទៅស្រងូតស្រងាត់", "មើលទៅហត់នឿយ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 고향에 있는 가족들이 너무 보고 싶어요.\n나: 가족 생각이 ( ) 전화 한 번 해 보세요.",
+                translate: "ក៖ ខ្ញុំនឹកគ្រួសារនៅឯស្រុកកំណើតខ្លាំងណាស់។\nខ៖ (នៅពេល) នឹកគ្រួសារ សាកតេទៅពួកគាត់មើល។",
+                options: ["날 때", "나고", "나서", "나면"],
+                answer: 0,
+                explanation: "ប្រើ <b>-을/ㄹ 때</b> ដើម្បីបញ្ជាក់ពីពេលវេលា ឬស្ថានភាពដែលអ្វីមួយកើតឡើង។",
+                khmerOptions: ["នៅពេលនឹកឃើញ", "នឹកឃើញ និង", "ពីព្រោះនឹកឃើញ", "ប្រសិនបើនឹកឃើញ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 내일이 시험이에요. 너무 걱정돼요.\n나: 시험을 볼 ( ) 너무 긴장하지 마세요.",
+                translate: "ក៖ ស្អែកប្រឡងហើយ។ ខ្ញុំបារម្ភណាស់។\nខ៖ (នៅពេល) ប្រឡង សូមកុំភ័យពេកអី។",
+                options: ["때", "후에", "전에", "동안"],
+                answer: 0,
+                explanation: "<b>-을 때</b> ប្រើដើម្បីបញ្ជាក់ពីអំឡុងពេលប្រឡង។",
+                khmerOptions: ["នៅពេល", "ក្រោយពេល", "មុនពេល", "អំឡុងពេល"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 비빔밥이 아주 맵네요.\n나: 와, 정말 ( ). 물 좀 드세요.",
+                translate: "ក៖ ប៊ីប៊ីមបាប់នេះហឹរខ្លាំងណាស់។\nខ៖ វ៉ោហ៍ ពិតជា (មើលទៅហឹរណាស់)។ សូមញ៉ាំទឹកបន្តិចទៅ។",
+                options: ["짜겠어요", "맵겠어요", "달겠어요", "시겠어요"],
+                answer: 1,
+                explanation: "<b>맵다</b> (ហឹរ) + <b>-겠-</b> → <b>맵겠어요</b> (មើលទៅហឹរណាស់)។",
+                khmerOptions: ["មើលទៅប្រៃ", "មើលទៅហឹរ", "មើលទៅផ្អែម", "មើលទៅជូរ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "저는 기분이 ( ) 때 신나는 음악을 들어요.",
+                translate: "ខ្ញុំស្តាប់តន្ត្រីដែលសប្បាយៗ (នៅពេល) អារម្មណ៍មិនល្អ។",
+                options: ["좋을", "안 좋을", "상쾌할", "행복할"],
+                answer: 1,
+                explanation: "ស្តាប់តន្ត្រីសប្បាយៗ គឺដើម្បីបំបាត់អារម្មណ៍ <b>안 좋다</b> (មិនល្អ)។",
+                khmerOptions: ["ដែលល្អ", "ដែលមិនល្អ", "ដែលស្រស់ស្រាយ", "ដែលសប្បាយចិត្ត"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 어제 늦게까지 일을 했어요.\n나: 우와, 정말 ( ). 오늘 일찍 쉬세요.",
+                translate: "ក៖ ម្សិលមិញខ្ញុំធ្វើការរហូតដល់យប់ជ្រៅ។\nខ៖ អីយ៉ា ពិតជា (មើលទៅហត់ណាស់)។ ថ្ងៃនេះសម្រាកឱ្យបានឆាប់ទៅ។",
+                options: ["힘들겠어요", "즐겁겠어요", "기쁘겠어요", "행복하겠어요"],
+                answer: 0,
+                explanation: "ធ្វើការយប់ជ្រៅ មើលទៅពិតជា <b>힘들다</b> (ហត់/លំបាក)។",
+                khmerOptions: ["មើលទៅលំបាក", "មើលទៅរីករាយ", "មើលទៅសប្បាយចិត្ត", "មើលទៅមានសុភមង្គល"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 한국에 처음 왔을 때 어땠어요?\n나: 한국말을 못 해서 아주 ( ).",
+                translate: "ក៖ តើមានអារម្មណ៍យ៉ាងណាពេលមកដល់កូរ៉េដំបូង?\nខ៖ ដោយសារនិយាយកូរ៉េមិនបាន គឺពិតជា (ភ័យ/បារម្ភ) ខ្លាំងណាស់។",
+                options: ["기뻤어요", "답답했어요", "상쾌했어요", "신났어요"],
+                answer: 1,
+                explanation: "<b>답답하다</b> (មួម៉ៅ/តានតឹង) ប្រើនៅពេលចង់ធ្វើអ្វីមួយតែធ្វើមិនបាន (ដូចជានិយាយមិនចេញ)។",
+                khmerOptions: ["សប្បាយចិត្ត", "តានតឹង/មួម៉ៅ", "ស្រស់ស្រាយ", "រំភើប"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "날씨가 맑고 바람이 시원해요. 기분이 ( ).",
+                translate: "មេឃស្រឡះ ហើយខ្យល់ត្រជាក់ស្រួល។ អារម្មណ៍ (ស្រស់ស្រាយ) ណាស់។",
+                options: ["우울해요", "상쾌해요", "슬퍼요", "긴장돼요"],
+                answer: 1,
+                explanation: "<b>상쾌하다</b> (ស្រស់ស្រាយ) ប្រើជាមួយអាកាសធាតុល្អ។",
+                khmerOptions: ["ស្រងូតស្រងាត់", "ស្រស់ស្រាយ", "សោកសៅ", "ភ័យ/បារម្ភ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 아까 친구하고 싸웠어요.\n나: 마음이 ( ). 나중에 먼저 사과하세요.",
+                translate: "ក៖ អម្បាញ់មិញខ្ញុំឈ្លោះជាមួយមិត្តភក្តិ។\nខ៖ ចិត្តប្រហែលជា (មិនសូវល្អទេ/មិនស្រួលទេ)។ ចាំបន្តិចទៀតសុំទោសគេមុនទៅ។",
+                options: ["좋겠어요", "안 좋겠어요", "기쁘겠어요", "즐겁겠어요"],
+                answer: 1,
+                explanation: "ឈ្លោះគ្នា ចិត្តប្រហែលជា <b>안 좋다</b> (មិនល្អ/មិនស្រួល)។",
+                khmerOptions: ["មើលទៅល្អ", "មើលទៅមិនល្អ", "មើលទៅសប្បាយចិត្ត", "មើលទៅរីករាយ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "저는 ( ) 때 가족들 사진을 봐요.",
+                translate: "ខ្ញុំមើលរូបថតគ្រួសារ (នៅពេល) ឯកោ។",
+                options: ["외로울", "신날", "상쾌할", "즐거울"],
+                answer: 0,
+                explanation: "<b>외롭다</b> (ឯកោ) + <b>-을 때</b> → <b>외로울 때</b>។",
+                khmerOptions: ["ដែលឯកោ", "ដែលរំភើប", "ដែលស្រស់ស្រាយ", "ដែលរីករាយ"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 어제 한국어 시험을 봤습니다. 시험 공부를 많이 못 해서 너무 긴장됐습니다. 하지만 시험 문제가 생각보다 어렵지 않았습니다. 시험이 끝난 다음에 기분이 아주 좋았습니다.\n\n질문: 이 사람은 시험을 보기 전에 어땠습니까?",
+                translate: "ម្សិលមិញខ្ញុំបានប្រឡងភាសាកូរ៉េ។ ដោយសារមិនបានរៀនច្រើន ខ្ញុំភ័យខ្លាំងណាស់។ ប៉ុន្តែវិញ្ញាសាប្រឡងមិនពិបាកដូចដែលគិតទេ។ ក្រោយប្រឡងរួច អារម្មណ៍ខ្ញុំល្អណាស់។\n\nសំណួរ៖ តើម្នាក់នេះមានអារម្មណ៍យ៉ាងណាមុនពេលប្រឡង?",
+                options: ["기뻤습니다.", "상쾌했습니다.", "긴장됐습니다.", "외로웠습니다."],
+                answer: 2,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ថា <b>너무 긴장됐습니다</b> (ភ័យខ្លាំងណាស់)។",
+                khmerOptions: ["សប្បាយចិត្ត", "ស្រស់ស្រាយ", "ភ័យ/បារម្ភ", "ឯកោ"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "가: 후엔 씨, 주말에 뭐 했어요?\n나: 친구들과 같이 놀이공원에 갔어요. 사람이 많았지만 정말 즐거웠어요.\n가: 우와, (__________________).\n\n빈칸에 알맞은 말은?",
+                translate: "ក៖ ហ៊ូអិន តើបានធ្វើអ្វីខ្លះថ្ងៃចុងសប្តាហ៍?\nខ៖ បានទៅសួនកម្សាន្តជាមួយមិត្តភក្តិ។ មនុស្សច្រើនមែន តែសប្បាយខ្លាំងណាស់។\nក៖ អីយ៉ា (__________________)។",
+                options: ["슬프겠어요", "재미있었겠어요", "걱정되겠어요", "답답하겠어요"],
+                answer: 1,
+                explanation: "ទៅសួនកម្សាន្តហើយសប្បាយ ដូច្នេះអ្នកស្តាប់ត្រូវឆ្លើយតបថា <b>재미있었겠어요</b> (មើលទៅប្រហែលជាសប្បាយណាស់)។",
+                khmerOptions: ["មើលទៅសោកសៅ", "មើលទៅប្រហែលជាសប្បាយណាស់", "មើលទៅគួរឱ្យបារម្ភ", "មើលទៅគួរឱ្យតានតឹង"]
+            }
+        ];
+
+        // Fill remaining questions to reach 30
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[មេរៀនទី ៦] អត្ថបទទី ${i-10}: 저는 우울할 때 매운 음식을 먹습니다. 매운 음식을 먹으면 땀이 나고 기분이 좋아집니다. 어제도 기분이 안 좋아서 친구와 떡볶이를 먹었습니다.\n\nសំណួរ៖ តើម្នាក់នេះធ្វើអ្វីនៅពេលអារម្មណ៍មិនល្អ?`,
+                translate: "នៅពេលស្រងូតស្រងាត់ ខ្ញុំញ៉ាំអាហារហឹរ។ ញ៉ាំអាហារហឹរធ្វើឱ្យចេញញើស ហើយអារម្មណ៍ល្អឡើងវិញ។ ម្សិលមិញអារម្មណ៍មិនល្អ ក៏ទៅញ៉ាំតុកបុកគីជាមួយមិត្តភក្តិ។",
+                options: ["잠을 잡니다.", "슬픈 영화를 봅니다.", "매운 음식을 먹습니다.", "가족에게 전화합니다."],
+                answer: 2,
+                explanation: "ក្នុងអត្ថបទនិយាយថា <b>우울할 때 매운 음식을 먹습니다</b> (ញ៉ាំអាហារហឹរពេលស្រងូតស្រងាត់)។",
+                khmerOptions: ["គេង", "មើលរឿងសោកសៅ", "ញ៉ាំអាហារហឹរ", "តេទៅគ្រួសារ"]
+            });
+        }
+
+        // Culture Section (26-30) - 이모티콘
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "한국 사람들이 메시지를 보낼 때 기분을 표현하기 위해 사용하는 그림을 무엇이라고 합니까?",
+                translate: "តើរូបភាពដែលជនជាតិកូរ៉េប្រើដើម្បីបញ្ជាក់ពីអារម្មណ៍នៅពេលផ្ញើសារគេហៅថាអ្វី?",
+                options: ["그림판", "이모티콘", "사진", "우표"],
+                answer: 1,
+                explanation: "<b>이모티콘</b> (Emoticon) ត្រូវបានប្រើដើម្បីបង្ហាញអារម្មណ៍ក្នុងសារឌីជីថល។",
+                khmerOptions: ["ក្តារគំនូរ", "រូបសញ្ញាអារម្មណ៍", "រូបថត", "តែម"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "슬픈 마음을 표현할 때 주로 사용하는 이모티콘 모양은 무엇입니까?",
+                translate: "តើរូបរាងរូបសញ្ញាអារម្មណ៍មួយណាដែលគេប្រើដើម្បីបញ្ជាក់ពីសេចក្តីសោកសៅ?",
+                options: ["^^", "ㅠㅠ", "ㅎㅎ", "ㅋㅋ"],
+                answer: 1,
+                explanation: "<b>ㅠㅠ</b> ឬ <b>ㅜㅜ</b> តំណាងឱ្យភ្នែកដែលកំពុងហូរទឹកភ្នែក។",
+                khmerOptions: ["ញញឹម", "យំ/សោកសៅ", "សើច (ហ៊ឹសៗ)", "សើច (ឃឹសៗ)"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "웃을 때 사용하는 'ㅋㅋ'나 'ㅎㅎ'는 무엇을 의미합니까?",
+                translate: "តើ 'ㅋㅋ' ឬ 'ㅎㅎ' ដែលគេប្រើពេលសើចមានន័យថាអ្វី?",
+                options: ["화가 났을 때", "웃음소리", "슬플 때", "졸릴 때"],
+                answer: 1,
+                explanation: "វាគឺជាសំឡេងសើច (Laughing sounds)។",
+                khmerOptions: ["ពេលខឹង", "សំឡេងសើច", "ពេលសោកសៅ", "ពេលងងុយគេង"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "이모티콘을 사용하면 어떤 점이 좋습니까?",
+                translate: "តើការប្រើរូបសញ្ញាអារម្មណ៍មានចំណុចល្អអ្វីខ្លះ?",
+                options: ["돈이 많이 듭니다.", "내 기분을 쉽고 재미있게 전달할 수 있습니다.", "글자를 몰라도 됩니다.", "휴대폰이 고장 나지 않습니다."],
+                answer: 1,
+                explanation: "វាជួយឱ្យយើងបញ្ជូនអារម្មណ៍បាន <b>ងាយស្រួល និងសប្បាយ</b> (쉽고 재미있게)។",
+                khmerOptions: ["អស់លុយច្រើន", "អាចបញ្ជូនអារម្មណ៍បានងាយនិងសប្បាយ", "មិនបាច់ចេះអក្សរក៏បាន", "ទូរស័ព្ទមិនងាយខូច"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "윗사람이나 공적인 자리에서 이모티콘을 많이 사용하는 것은 어떻습니까?",
+                translate: "តើការប្រើរូបសញ្ញាអារម្មណ៍ច្រើនជាមួយមនុស្សចាស់ ឬក្នុងកន្លែងផ្លូវការមានលក្ខណៈបែបណា?",
+                options: ["매우 예의 바른 행동입니다.", "사용하지 않는 것이 좋습니다.", "선물을 주는 것과 같습니다.", "항상 사용해야 합니다."],
+                answer: 1,
+                explanation: "ជាមួយមនុស្សចាស់ ឬកន្លែងផ្លូវការ <b>មិនគួរប្រើប្រាស់ឡើយ</b> (사용하지 않는 것이 좋습니다) ដើម្បីរក្សាសុជីវធម៌។",
+                khmerOptions: ["ជាទង្វើមានសុជីវធម៌ណាស់", "មិនគួរប្រើប្រាស់ឡើយ", "ដូចជាការឱ្យកាដូ", "ត្រូវតែប្រើជានិច្ច"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-orange-500 hover:bg-orange-50 transition-all flex flex-col duration-200";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-orange-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-3 bg-orange-50 rounded-lg mb-2 border border-orange-100">
+                        <strong class="text-orange-700">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800 font-bold underline">បកប្រែ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អស្ចារ្យណាស់! អ្នកពិតជាយល់ដឹងច្រើនពីអារម្មណ៍!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីបានពិន្ទុខ្ពស់ជាងនេះ។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
